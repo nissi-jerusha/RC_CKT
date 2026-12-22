@@ -29,6 +29,7 @@ from spicelib.simulators.ltspice_simulator import LTspice
 ASC_FILE = Path(r"C:\Users\nissijerusha\Downloads\Draft1.asc")
 SCRIPT_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SCRIPT_DIR / "sim_output"
+ASSETS_DIR = SCRIPT_DIR / "assets"
 REPORT_FILE = SCRIPT_DIR / "RC_Simulation_Report.xlsx"
 COMPLETE_REPORT_FILE = SCRIPT_DIR / "RC_RC_Circuit_Complete_Report.xlsx"
 
@@ -1163,11 +1164,9 @@ def main() -> None:
     )
     print(f"Complete Excel report saved to: {complete_path}")
 
-    if args.no_plot:
-        print("Skipping Matplotlib windows (--no-plot).")
-        return
+    # 5. Build and save the 3 Matplotlib waveform figures
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 5. Plot 3 separate Matplotlib windows
     # Window 1: Transient Response
     fig_tran = plt.figure("Transient Response", figsize=(10, 5.5))
     ax_tran = fig_tran.add_subplot(1, 1, 1)
@@ -1186,6 +1185,7 @@ def main() -> None:
     ax_tran.grid(True, which="both", linestyle="--", alpha=0.5)
     ax_tran.legend(loc="best")
     fig_tran.tight_layout()
+    fig_tran.savefig(ASSETS_DIR / "transient_response.png", dpi=150)
 
     # Window 2: Voltage Drop
     fig_drop = plt.figure("Voltage Drop", figsize=(10, 5.5))
@@ -1206,6 +1206,7 @@ def main() -> None:
     ax_drop.grid(True, which="both", linestyle="--", alpha=0.5)
     ax_drop.legend(loc="best")
     fig_drop.tight_layout()
+    fig_drop.savefig(ASSETS_DIR / "voltage_drop.png", dpi=150)
 
     # Window 3: AC Analysis (Bode Plot)
     fig_ac, (ax_mag, ax_phase) = plt.subplots(
@@ -1241,6 +1242,14 @@ def main() -> None:
     ax_phase.grid(True, which="both", linestyle="--", alpha=0.5)
     ax_phase.legend(loc="best")
     fig_ac.tight_layout()
+    fig_ac.savefig(ASSETS_DIR / "ac_analysis.png", dpi=150)
+
+    print(f"Saved waveform plots to: {ASSETS_DIR}")
+
+    if args.no_plot:
+        plt.close("all")
+        print("Skipping Matplotlib windows (--no-plot).")
+        return
 
     print("\nOpening Matplotlib windows: Transient Response, Voltage Drop, AC Analysis...")
     plt.show()
